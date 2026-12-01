@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>งาน & เชื่อม Classroom | KKU Study Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="flex flex-col md:flex-row min-h-screen pb-16 md:pb-0">
+  <div id="app-sidebar"></div>
+
+  <main class="flex-1 p-5 md:p-8 max-w-5xl mx-auto w-full">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold">งาน & เชื่อมต่อ Classroom / กลุ่มเรียน</h1>
+        <p class="text-sm text-slate-500">ซิงค์งานอัตโนมัติผ่าน Apps Script หรือเพิ่มงานจากกลุ่มพร้อมกำหนดวันส่ง</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openDeleteModal('all')" class="px-3 py-1.5 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>ล้างรายการค้าง</span>
+        </button>
+        <button onclick="toggleDarkMode()" class="md:hidden px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">สลับธีม</button>
+      </div>
+    </div>
+
+    <!-- กล่องเชื่อมต่อ Google Classroom API -->
+    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-bold text-[#0F766E] flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>เชื่อมต่อ Google Classroom จริง (Apps Script Web App URL)</span>
+        </span>
+        <span id="sync-status" class="text-xs text-slate-400">พร้อมซิงค์</span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="gas-url" type="url" class="flex-1 border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3.5 py-2 text-sm" placeholder="วางลิงก์ https://script.google.com/macros/s/.../exec">
+        <button onclick="syncClassroom()" class="px-5 py-2 bg-[#0F766E] text-white text-sm font-bold rounded-xl hover:opacity-90 whitespace-nowrap flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>ดึงข้อมูลงาน</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- กล่องเพิ่มงานจาก Facebook / LINE / Discord พร้อมกำหนดวันส่ง -->
+    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6 space-y-3">
+      <div class="flex justify-between items-center">
+        <label class="text-sm font-bold flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-[#A73B24]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+          <span>เพิ่มงาน / วางประกาศจากกลุ่มเรียน</span>
+        </label>
+        <button onclick="fillSample()" class="text-xs text-[#A73B24] font-semibold hover:underline">+ ใส่ข้อความตัวอย่าง</button>
+      </div>
+
+      <textarea id="ai-input" rows="2" class="w-full border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl p-3 text-sm" placeholder="พิมพ์รายละเอียดงาน หรือก๊อปปี้โพสต์จากกลุ่มเรียนมาวางตรงนี้..."></textarea>
+
+      <!-- แถวเลือกช่องทาง, รายวิชา และกำหนดวันส่ง -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">ช่องทางที่แจ้งงาน</label>
+          <select id="task-source" class="w-full border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3 py-2 text-sm">
+            <option value="Facebook">Facebook</option>
+            <option value="LINE">LINE</option>
+            <option value="Discord">Discord</option>
+            <option value="ในห้องเรียน">ในห้องเรียน / อื่นๆ</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">รายวิชา (หรือดึงจากข้อความอัตโนมัติ)</label>
+          <select id="task-course" class="w-full border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3 py-2 text-sm">
+            <option value="AUTO">ตรวจจับรหัสวิชาอัตโนมัติ</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">กำหนดวัน-เวลาส่งงาน</label>
+          <input id="task-due-date" type="datetime-local" class="w-full border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3 py-1.5 text-sm">
+        </div>
+      </div>
+
+      <div class="pt-1">
+        <button onclick="parseAndAdd()" class="px-5 py-2 bg-[#A73B24] text-white text-sm font-bold rounded-xl hover:bg-[#822B18] transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+          <span>เพิ่มลงรายการงาน</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="all-tasks" class="space-y-3"></div>
+  </main>
+
+  <!-- Popup ยืนยันการลบ (Confirmation Modal) -->
+  <div id="delete-confirm-modal" onclick="closeDeleteModal()" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+        </div>
+        <div>
+          <h3 id="delete-modal-title" class="font-bold text-base text-slate-900 dark:text-slate-100">ยืนยันการลบรายการ?</h3>
+          <p id="delete-modal-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">ต้องการลบรายการงานนี้จริงๆ ใช่ไหม เมื่อลบแล้วจะไม่สามารถกู้คืนได้</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">ยกเลิก</button>
+        <button onclick="confirmDeleteAction()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">ลบรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderLayout('tasks.html');
+    const defaultGasUrl = "https://script.google.com/macros/s/AKfycby4XZebcDStgENrl9YaraReGlUqgLXIAzpP7O0uDjsjPbOnWUMlX2b4u2yVNtgSPY7a/exec";
+    document.getElementById('gas-url').value = localStorage.getItem('kku_gas_url') || defaultGasUrl;
+
+    // เติมรายชื่อวิชาจาก DEFAULT_COURSES ลงในตัวเลือก
+    const courseSelect = document.getElementById('task-course');
+    const coursesList = loadStore('kku_courses_v2', DEFAULT_COURSES);
+    coursesList.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.code;
+      opt.textContent = `${c.code} - ${c.name}`;
+      courseSelect.appendChild(opt);
+    });
+
+    async function syncClassroom() {
+      const url = document.getElementById('gas-url').value.trim();
+      const statusEl = document.getElementById('sync-status');
+      if (!url) {
+        alert("กรุณาวางลิงก์ Google Apps Script Web App URL ก่อนครับ");
+        return;
+      }
+      localStorage.setItem('kku_gas_url', url);
+      statusEl.textContent = "กำลังดึงข้อมูลจาก Classroom...";
+      try {
+        const res = await fetch(url, { redirect: 'follow' });
+        const remoteTasks = await res.json();
+        const localTasks = loadStore('kku_tasks_v2', []).filter(t => t.source !== "Google Classroom");
+        const merged = [...remoteTasks, ...localTasks];
+        saveStore('kku_tasks_v2', merged);
+        statusEl.textContent = `ซิงค์สำเร็จ (${remoteTasks.length} งาน)`;
+        renderTasks();
+      } catch (err) {
+        statusEl.textContent = "ดึงข้อมูลไม่สำเร็จ (ตรวจสอบสิทธิ์ Anyone)";
+      }
+    }
+
+    // ระบบควบคุม Popup ยืนยันการลบ
+    let pendingDeleteTarget = null;
+
+    function openDeleteModal(target) {
+      const tasks = loadStore('kku_tasks_v2', []);
+      if (target === 'all' && tasks.length === 0) return;
+
+      pendingDeleteTarget = target;
+      const titleEl = document.getElementById('delete-modal-title');
+      const descEl = document.getElementById('delete-modal-desc');
+
+      if (target === 'all') {
+        titleEl.textContent = "ล้างรายการงานทั้งหมด?";
+        descEl.textContent = `คุณกำลังจะลบรายการงานทั้งหมด (${tasks.length} รายการ) ยืนยันว่าจะลบจริงๆ ใช่ไหม?`;
+      } else {
+        const item = tasks.find(x => String(x.id) === String(target));
+        titleEl.textContent = "ยืนยันการลบงานนี้?";
+        descEl.textContent = item
+          ? `ต้องการลบ "${item.title}" (${item.course}) จริงๆ ใช่ไหม?`
+          : "ต้องการลบรายการงานนี้จริงๆ ใช่ไหม?";
+      }
+
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteTarget = null;
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmDeleteAction() {
+      if (pendingDeleteTarget === 'all') {
+        localStorage.removeItem('kku_tasks_v2');
+      } else if (pendingDeleteTarget) {
+        const tasks = loadStore('kku_tasks_v2', []).filter(x => String(x.id) !== String(pendingDeleteTarget));
+        saveStore('kku_tasks_v2', tasks);
+      }
+      closeDeleteModal();
+      renderTasks();
+    }
+
+    function fillSample() {
+      document.getElementById('ai-input').value = "วิชา CP423321-1 Software Security ส่งรายงานวิเคราะห์ช่องโหว่ OWASP Top 10";
+      document.getElementById('task-source').value = "Discord";
+    }
+
+    function formatThaiDateTime(dtValue) {
+      if (!dtValue) return "ไม่ได้ระบุวันส่ง";
+      const d = new Date(dtValue);
+      if (isNaN(d.getTime())) return dtValue;
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const day = d.getDate();
+      const month = months[d.getMonth()];
+      const year = (d.getFullYear() + 543) % 100;
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `ส่ง ${day} ${month} ${year} เวลา ${hh}:${mm} น.`;
+    }
+
+    function parseAndAdd() {
+      const text = document.getElementById('ai-input').value.trim();
+      if (!text) return;
+
+      const selectedSource = document.getElementById('task-source').value;
+      const selectedCourse = document.getElementById('task-course').value;
+      const dueDateInput = document.getElementById('task-due-date').value;
+
+      let courseCode = selectedCourse;
+      if (courseCode === "AUTO") {
+        const codeMatch = text.match(/CP\d{6}-\d/);
+        courseCode = codeMatch ? codeMatch[0] : "ทั่วไป";
+      }
+
+      let isUrgent = text.includes("วันนี้") || text.includes("ด่วน");
+      if (dueDateInput) {
+        const diffHours = (new Date(dueDateInput) - new Date()) / (1000 * 60 * 60);
+        if (diffHours <= 24) isUrgent = true;
+      }
+
+      const tasks = loadStore('kku_tasks_v2', []);
+      tasks.unshift({
+        id: String(Date.now()),
+        course: courseCode,
+        title: text,
+        due: formatThaiDateTime(dueDateInput),
+        source: selectedSource,
+        urgent: isUrgent,
+        done: false
+      });
+
+      saveStore('kku_tasks_v2', tasks);
+      document.getElementById('ai-input').value = '';
+      document.getElementById('task-due-date').value = '';
+      renderTasks();
+    }
+
+    function toggleDone(id) {
+      const tasks = loadStore('kku_tasks_v2', []);
+      const t = tasks.find(x => String(x.id) === String(id));
+      if (t) t.done = !t.done;
+      saveStore('kku_tasks_v2', tasks);
+      renderTasks();
+    }
+
+    function getSourceBadgeClass(source) {
+      if (source === "Facebook") return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800";
+      if (source === "LINE") return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800";
+      if (source === "Discord") return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800";
+      return "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
+    }
+
+    function renderTasks() {
+      const tasks = loadStore('kku_tasks_v2', []);
+      if (tasks.length === 0) {
+        document.getElementById('all-tasks').innerHTML = `<div class="text-center py-8 text-sm text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">ยังไม่มีรายการงาน กดปุ่ม "ดึงข้อมูลงาน" ด้านบนหรือเพิ่มงานใหม่ได้เลย</div>`;
+        return;
+      }
+      document.getElementById('all-tasks').innerHTML = tasks.map(t => `
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDone('${t.id}')" class="mt-1 w-5 h-5 accent-[#0F766E] cursor-pointer">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-orange-50 dark:bg-orange-950/50 text-[#A73B24] dark:text-orange-300">${t.course}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${getSourceBadgeClass(t.source)}">${t.source}</span>
+                <span class="text-xs ${t.urgent && !t.done ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-slate-400'}">${t.due}</span>
+              </div>
+              <p class="text-sm font-medium mt-1.5 ${t.done ? 'line-through text-slate-400' : ''}">${t.title}</p>
+            </div>
+          </div>
+          <button onclick="openDeleteModal('${t.id}')" title="ลบงานนี้" class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+    renderTasks();
+  </script>
+</body>
+</html>

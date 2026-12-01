@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ภาพรวมวันนี้ | KKU Study Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="flex flex-col md:flex-row min-h-screen pb-16 md:pb-0">
+  <div id="app-sidebar"></div>
+
+  <main class="flex-1 p-5 md:p-8 max-w-6xl mx-auto w-full">
+    <div class="bg-gradient-to-r from-[#A73B24] to-[#7C2917] text-white rounded-3xl p-6 md:p-8 mb-6 shadow-md">
+      <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">Today's Briefing • 2569/2</span>
+          <h1 class="text-2xl md:text-3xl font-bold mt-3">สวัสดี, นายกฤษฏิพัชญ์ แก้วสง่า</h1>
+          <p class="text-sm text-orange-100 mt-1">หลักสูตรความมั่นคงปลอดภัยไซเบอร์ • วิทยาลัยการคอมพิวเตอร์ มข.</p>
+        </div>
+        <a href="profile.html" class="bg-white text-[#A73B24] px-4 py-2.5 rounded-xl text-sm font-bold shadow hover:bg-orange-50 transition">
+          🪪 เปิดบัตรนักศึกษาเสมือน
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500">รายวิชาลงทะเบียนทั้งหมด</div>
+        <div class="text-2xl font-bold mt-1">9 รายวิชา</div>
+        <div class="text-xs text-emerald-600 mt-1">มีตารางเรียนในห้อง/WBA 5 วิชา</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500">งานค้างที่ต้องจัดการ</div>
+        <div id="stat-tasks" class="text-2xl font-bold mt-1 text-[#A73B24]">0 รายการ</div>
+        <div class="text-xs text-slate-400 mt-1">ซิงค์จาก Classroom & กลุ่มเรียน</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500">ตารางสอบปลายภาคที่ออกแล้ว</div>
+        <div class="text-2xl font-bold mt-1 text-[#0F766E]">22 – 23 มี.ค. 70</div>
+        <div class="text-xs text-slate-400 mt-1">CP423533-1 และ CP423433-1 (WBA)</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-bold text-lg">งานเร่งด่วนที่ต้องส่ง</h2>
+          <a href="tasks.html" class="text-xs font-semibold text-[#A73B24] hover:underline">ดูทั้งหมด →</a>
+        </div>
+        <div id="home-tasks" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-[#0F766E] uppercase">Focus Mode</span>
+          <h2 class="font-bold text-lg mt-1">ตัวจับเวลาอ่านหนังสือ</h2>
+          <div id="pomo-display" class="text-4xl font-bold text-center my-6 tracking-wider text-slate-800">25:00</div>
+        </div>
+        <div class="space-y-2">
+          <button onclick="togglePomodoro(this)" class="w-full py-2.5 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800">▶ เริ่มจับเวลา</button>
+          <button onclick="toggleRainSound(this)" class="w-full py-2.5 border border-slate-300 rounded-xl text-sm font-medium hover:bg-slate-50">🌧️ เปิดเสียงฝนตก</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderLayout('index.html');
+    const tasks = loadStore('kku_tasks_v2', DEFAULT_TASKS).filter(t => !t.done);
+    document.getElementById('stat-tasks').textContent = `${tasks.length} รายการ`;
+    document.getElementById('home-tasks').innerHTML = tasks.length ? tasks.map(t => `
+      <div class="p-3.5 rounded-xl border ${t.urgent ? 'border-rose-200 bg-rose-50/50' : 'border-slate-100 bg-slate-50'} flex justify-between items-center">
+        <div>
+          <span class="text-xs font-bold text-[#A73B24]">${t.course}</span>
+          <div class="font-medium text-sm">${t.title}</div>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-white border font-medium">${t.due}</span>
+      </div>
+    `).join('') : '<p class="text-sm text-slate-400">เคลียร์งานครบหมดแล้ว!</p>';
+  </script>
+</body>
+</html>

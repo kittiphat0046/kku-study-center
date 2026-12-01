@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คลังโน้ต & คำสั่งสำคัญ | KKU Study Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="flex flex-col md:flex-row min-h-screen pb-16 md:pb-0">
+  <div id="app-sidebar"></div>
+
+  <main class="flex-1 p-5 md:p-8 max-w-5xl mx-auto w-full">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold">คลังโน้ต & คำสั่งสำคัญ (Cyber Cheat-Sheet)</h1>
+        <p class="text-sm text-slate-500">จดโน้ตสั้นแยกตามรายวิชา หรือเก็บ Command / Syntax ที่ใช้บ่อยในแล็บพร้อมปุ่ม Copy</p>
+      </div>
+      <button onclick="toggleDarkMode()" class="md:hidden px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">สลับธีม</button>
+    </div>
+
+    <!-- ฟอร์มเพิ่มโน้ต / คำสั่งใหม่ -->
+    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">หัวข้อโน้ต / ชื่อคำสั่ง</label>
+          <input id="note-title" type="text" class="w-full border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3.5 py-2 text-sm" placeholder="เช่น Nmap Stealth Scan หรือ สรุป SQL Injection Payload">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">รายวิชา / หมวดหมู่</label>
+          <select id="note-course" class="w-full border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3 py-2 text-sm">
+            <option value="Cyber Tools">Cyber Tools / General</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-[11px] font-semibold text-slate-500">เนื้อหาโน้ต หรือ Command / Code</label>
+          <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+            <input id="note-is-code" type="checkbox" checked class="accent-[#0F766E] rounded">
+            <span>แสดงแบบกล่องโค้ด (Monospace)</span>
+          </label>
+        </div>
+        <textarea id="note-content" rows="3" class="w-full border border-slate-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl p-3 text-sm font-mono" placeholder="พิมพ์คำสั่งหรือเนื้อหาที่ต้องการบันทึก..."></textarea>
+      </div>
+
+      <div class="pt-1">
+        <button onclick="addNote()" class="px-5 py-2 bg-[#A73B24] text-white text-sm font-bold rounded-xl hover:bg-[#822B18] transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+          <span>บันทึกโน้ต / คำสั่ง</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- แถบค้นหาและตัวกรองตามรายวิชา -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-5">
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+        <input id="note-search" oninput="renderNotes()" type="text" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-3.5 py-2 text-sm" placeholder="ค้นหาคำสั่ง, ชื่อวิชา, หรือข้อความ...">
+      </div>
+      <select id="note-filter" onchange="renderNotes()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-sm sm:w-56">
+        <option value="ALL">ทุกหมวดหมู่ / ทุกรายวิชา</option>
+        <option value="Cyber Tools">Cyber Tools / General</option>
+      </select>
+    </div>
+
+    <!-- รายการโน้ตทั้งหมด -->
+    <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderLayout('notes.html');
+
+    // ตัวอย่างคำสั่งพื้นฐานสำหรับสาย Cybersecurity (แสดงครั้งแรกหากยังไม่มีโน้ต)
+    const DEFAULT_NOTES = [
+      {
+        id: "1",
+        course: "CP423433-1",
+        title: "Nmap Service & Script Scan",
+        content: "nmap -sC -sV -O -p- -T4 <target-ip>",
+        isCode: true
+      },
+      {
+        id: "2",
+        course: "CP423321-1",
+        title: "SQLMap Automated Dump",
+        content: "sqlmap -u \"http://target.com/item?id=1\" --dbs --batch",
+        isCode: true
+      },
+      {
+        id: "3",
+        course: "Cyber Tools",
+        title: "Python Simple HTTP Server (รับ-ส่งไฟล์เข้าเครื่องเป้าหมาย)",
+        content: "python3 -m http.server 8000",
+        isCode: true
+      },
+      {
+        id: "4",
+        course: "Cyber Tools",
+        title: "Reverse Shell Listener (Netcat)",
+        content: "nc -lvnp 4444",
+        isCode: true
+      }
+    ];
+
+    // เติมรายชื่อวิชาลงใน Select ทั้งสองช่อง
+    const coursesList = loadStore('kku_courses_v2', DEFAULT_COURSES);
+    const noteCourseSelect = document.getElementById('note-course');
+    const noteFilterSelect = document.getElementById('note-filter');
+
+    coursesList.forEach(c => {
+      const opt1 = document.createElement('option');
+      opt1.value = c.code;
+      opt1.textContent = `${c.code} - ${c.name}`;
+      noteCourseSelect.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = c.code;
+      opt2.textContent = `${c.code}`;
+      noteFilterSelect.appendChild(opt2);
+    });
+
+    function getNotes() {
+      const raw = localStorage.getItem('kku_notes_v2');
+      if (!raw) {
+        saveStore('kku_notes_v2', DEFAULT_NOTES);
+        return DEFAULT_NOTES;
+      }
+      return JSON.parse(raw);
+    }
+
+    function addNote() {
+      const title = document.getElementById('note-title').value.trim();
+      const content = document.getElementById('note-content').value.trim();
+      const course = document.getElementById('note-course').value;
+      const isCode = document.getElementById('note-is-code').checked;
+
+      if (!title || !content) return;
+
+      const notes = getNotes();
+      notes.unshift({
+        id: String(Date.now()),
+        course,
+        title,
+        content,
+        isCode
+      });
+
+      saveStore('kku_notes_v2', notes);
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-content').value = '';
+      renderNotes();
+    }
+
+    function deleteNote(id) {
+      const notes = getNotes().filter(n => String(n.id) !== String(id));
+      saveStore('kku_notes_v2', notes);
+      renderNotes();
+    }
+
+    function copyNoteContent(id, btn) {
+      const note = getNotes().find(n => String(n.id) === String(id));
+      if (!note) return;
+
+      navigator.clipboard.writeText(note.content).then(() => {
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span class="text-emerald-600 dark:text-emerald-400">Copied</span>`;
+        setTimeout(() => {
+          btn.innerHTML = originalHtml;
+        }, 1500);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderNotes() {
+      const query = document.getElementById('note-search').value.toLowerCase().trim();
+      const filterCourse = document.getElementById('note-filter').value;
+      let notes = getNotes();
+
+      if (filterCourse !== "ALL") {
+        notes = notes.filter(n => n.course === filterCourse);
+      }
+      if (query) {
+        notes = notes.filter(n =>
+          n.title.toLowerCase().includes(query) ||
+          n.content.toLowerCase().includes(query) ||
+          n.course.toLowerCase().includes(query)
+        );
+      }
+
+      const grid = document.getElementById('notes-grid');
+      if (notes.length === 0) {
+        grid.innerHTML = `<div class="md:col-span-2 text-center py-10 text-sm text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">ไม่พบโน้ตหรือคำสั่งที่ค้นหา</div>`;
+        return;
+      }
+
+      grid.innerHTML = notes.map(n => `
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 dark:bg-orange-950/50 text-[#A73B24] dark:text-orange-300">${escapeHtml(n.course)}</span>
+              <div class="flex items-center gap-1">
+                <button onclick="copyNoteContent('${n.id}', this)" title="คัดลอกเนื้อหา" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy</span>
+                </button>
+                <button onclick="deleteNote('${n.id}')" title="ลบโน้ต" class="p-1 text-slate-400 hover:text-red-500 rounded-lg transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-slate-100">${escapeHtml(n.title)}</h3>
+          </div>
+
+          ${n.isCode
+            ? `<pre class="bg-slate-950 text-emerald-400 text-xs p-3 rounded-xl overflow-x-auto font-mono leading-relaxed border border-slate-800"><code>${escapeHtml(n.content)}</code></pre>`
+            : `<p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">${escapeHtml(n.content)}</p>`
+          }
+        </div>
+      `).join('');
+    }
+
+    renderNotes();
+  </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ตารางเรียน & โควตา | KKU Study Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="flex flex-col md:flex-row min-h-screen pb-16 md:pb-0">
+  <div id="app-sidebar"></div>
+
+  <main class="flex-1 p-5 md:p-8 max-w-6xl mx-auto w-full">
+    <div class="flex justify-between items-center mb-1">
+      <h1 class="text-2xl font-bold">ตารางเรียน & โควตาขาดเรียน (80%)</h1>
+      <button onclick="toggleDarkMode()" class="md:hidden px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">สลับธีม</button>
+    </div>
+    <p class="text-sm text-slate-500 mb-6">ปีการศึกษา 2569 ภาคต้นที่ 2 • ตารางเรียนรวมรายสัปดาห์และปุ่มนับโควตาขาดเรียน</p>
+
+    <!-- ตารางเรียนแบบปกติ (Weekly Grid) -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm mb-8 overflow-x-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#A73B24]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span>ตารางเรียนรวมรายสัปดาห์ (08:00 - 17:00 น.)</span>
+        </h2>
+        <span class="text-xs text-slate-400">เลื่อนซ้าย-ขวาได้บนหน้าจอมือถือ</span>
+      </div>
+      <div id="timetable-grid" class="min-w-[850px]"></div>
+    </div>
+
+    <!-- การ์ดตารางเรียนรายวัน & นับโควตาขาดเรียน -->
+    <div id="timetable-cards" class="space-y-4"></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderLayout('timetable.html');
+
+    const svgPin = `<svg class="w-3.5 h-3.5 inline-block mr-1 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const svgClock = `<svg class="w-3.5 h-3.5 inline-block mr-1 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+
+    const courses = loadStore('kku_courses_v2', DEFAULT_COURSES);
+    const daysOrder = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
+
+    // 1. สร้างตารางเรียนแบบกริด (แบ่งช่องละ 0.5 ชั่วโมง ตั้งแต่ 08:00 ถึง 17:00)
+    function renderWeeklyGrid() {
+      const startHour = 8;
+      const endHour = 17;
+      const totalSlots = (endHour - startHour) * 2;
+
+      let hourHeaders = '';
+      for (let h = startHour; h < endHour; h++) {
+        const label = `${String(h).padStart(2, '0')}:00 - ${String(h + 1).padStart(2, '0')}:00`;
+        hourHeaders += `<th colspan="2" style="background-color: #1e293b; color: #f8fafc;" class="border border-slate-600 text-[11px] font-bold py-2.5 px-1 text-center">${label}</th>`;
+      }
+
+      let bodyRows = '';
+      daysOrder.forEach(day => {
+        const dayScheds = [];
+        courses.forEach(c => {
+          c.schedules.forEach(s => {
+            if (s.day === day) dayScheds.push({ ...c, sched: s });
+          });
+        });
+
+        let cells = '';
+        let slot = 0;
+        while (slot < totalSlots) {
+          const currentTime = startHour + (slot * 0.5);
+          const match = dayScheds.find(item => item.sched.start === currentTime);
+
+          if (match) {
+            const span = Math.max(1, Math.round((match.sched.end - match.sched.start) * 2));
+            cells += `
+              <td colspan="${span}" class="border border-slate-300 dark:border-slate-700 p-1.5 align-top bg-white/50 dark:bg-slate-900/40">
+                <div class="p-2 rounded-lg border ${match.sched.color} h-full flex flex-col justify-between text-[11px] leading-tight">
+                  <div>
+                    <div class="font-bold">${match.code} <span class="opacity-75">(Sec ${match.sec})</span></div>
+                    <div class="font-semibold line-clamp-2 mt-0.5">${match.name}</div>
+                  </div>
+                  <div class="mt-1.5 pt-1 border-t border-black/10 text-[10px] opacity-90 flex items-center justify-between gap-1">
+                    <span class="flex items-center truncate">${svgPin}${match.sched.room}</span>
+                    <span class="shrink-0">${match.sched.time}</span>
+                  </div>
+                </div>
+              </td>
+            `;
+            slot += span;
+          } else {
+            cells += `<td class="border border-slate-200 dark:border-slate-800 h-16 bg-slate-50/40 dark:bg-slate-900/20"></td>`;
+            slot += 1;
+          }
+        }
+
+        const isWeekend = day === "เสาร์" || day === "อาทิตย์";
+        const rowBg = isWeekend ? "#0f172a" : "#1e293b";
+        const rowText = "#f8fafc";
+
+        bodyRows += `
+          <tr>
+            <td style="background-color: ${rowBg}; color: ${rowText};" class="border border-slate-600 font-bold text-xs px-3 py-2 text-center whitespace-nowrap">วัน${day}</td>
+            ${cells}
+          </tr>
+        `;
+      });
+
+      document.getElementById('timetable-grid').innerHTML = `
+        <table class="w-full border-collapse table-fixed">
+          <thead>
+            <tr>
+              <th style="background-color: #0f172a; color: #ffffff;" class="w-24 border border-slate-600 text-xs font-bold py-2.5">วัน / เวลา</th>
+              ${hourHeaders}
+            </tr>
+          </thead>
+          <tbody>
+            ${bodyRows}
+          </tbody>
+        </table>
+      `;
+    }
+
+    renderWeeklyGrid();
+
+    // 2. สร้างการ์ดตารางเรียนรายวัน & นับโควตาขาดเรียน
+    const container = document.getElementById('timetable-cards');
+    daysOrder.forEach(day => {
+      const dayItems = [];
+      courses.forEach(c => {
+        c.schedules.forEach(s => {
+          if (s.day === day) dayItems.push({ ...c, sched: s });
+        });
+      });
+
+      container.innerHTML += `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-base text-slate-900 dark:text-slate-100">วัน${day}</h2>
+            <span class="text-xs text-slate-400">${dayItems.length ? dayItems.length + ' คาบเรียน' : 'ไม่มีคาบเรียน'}</span>
+          </div>
+          ${dayItems.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${dayItems.map(item => `
+              <div class="p-4 rounded-xl border ${item.sched.color} flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex justify-between text-xs font-bold">
+                    <span>${item.code} (Sec ${item.sec})</span>
+                    <span class="flex items-center">${svgClock}${item.sched.time}</span>
+                  </div>
+                  <div class="font-bold text-sm mt-1">${item.name}</div>
+                  <div class="text-xs opacity-85 mt-1 flex items-center">${svgPin}ห้องเรียน: <strong class="ml-1">${item.sched.room}</strong></div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-black/10 text-xs">
+                  <span>ขาดเรียน: <strong>${item.absent} / ${item.maxAbsent}</strong> ครั้ง</span>
+                  <div class="space-x-1">
+                    <button onclick="changeAbsent('${item.code}', -1)" class="px-2.5 py-0.5 bg-white text-slate-800 rounded border border-slate-300 font-bold hover:bg-slate-100">-</button>
+                    <button onclick="changeAbsent('${item.code}', 1)" class="px-2.5 py-0.5 bg-[#A73B24] text-white rounded font-bold hover:opacity-90">+</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>` : `<div class="text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-100 dark:border-slate-800">ว่าง — เหมาะสำหรับทบทวนบทเรียนหรือทำ Lab</div>`}
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

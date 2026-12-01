@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บัตรเสมือน & ข้อมูลนักศึกษา | KKU Study Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="flex flex-col md:flex-row min-h-screen pb-16 md:pb-0">
+  <div id="app-sidebar"></div>
+
+  <main class="flex-1 p-5 md:p-8 max-w-5xl mx-auto w-full space-y-6">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold">ข้อมูลนักศึกษา & บัตรเสมือน</h1>
+        <p class="text-sm text-slate-500">คลิกที่บัตรนักศึกษาเพื่อพลิกดูด้านหลัง หรือคลิกที่กรอบรูปเพื่อเปลี่ยนรูปถ่าย</p>
+      </div>
+      <button onclick="toggleDarkMode()" class="md:hidden px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">สลับธีม</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- บัตรนักศึกษาเสมือน (KKU Official Style) -->
+      <div class="lg:col-span-6 space-y-3">
+        <div class="perspective">
+          <div onclick="this.classList.toggle('flipped')" class="card-inner shadow-xl" style="height: 265px;">
+            
+            <!-- ด้านหน้าบัตร -->
+            <div class="card-face bg-white text-slate-900 border border-slate-200 flex overflow-hidden">
+              <div class="w-[36%] bg-gradient-to-b from-[#9E3520] to-[#742212] text-white p-3.5 flex flex-col justify-between items-center">
+                <div onclick="event.stopPropagation(); document.getElementById('avatar-upload').click();" title="คลิกเพื่อเปลี่ยนรูปถ่าย" class="relative group w-24 h-28 bg-slate-800 rounded-md border-2 border-white/90 overflow-hidden shadow mt-1 flex items-center justify-center cursor-pointer">
+                  <img id="card-avatar-img" src="profile.jpg" onerror="this.style.display='none'; document.getElementById('card-avatar-fallback').style.display='flex'" class="w-full h-full object-cover">
+                  <div id="card-avatar-fallback" class="hidden w-full h-full flex-col items-center justify-center text-slate-300 text-xs bg-slate-800">
+                    <svg class="w-8 h-8 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span class="text-[9px] mt-1.5 tracking-wider">673380004-6</span>
+                  </div>
+                  <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[10px] font-semibold text-white">
+                    เปลี่ยนรูป
+                  </div>
+                </div>
+                <div class="w-full text-[10px] leading-tight space-y-0.5 bg-black/20 p-2 rounded">
+                  <div class="flex justify-between"><span class="opacity-80">วันออกบัตร</span><span class="font-semibold">7 ต.ค. 11</span></div>
+                  <div class="flex justify-between"><span class="opacity-80">วันหมดอายุ</span><span class="font-semibold">31 พ.ค. 71</span></div>
+                  <div class="flex justify-between"><span class="opacity-80">พิมพ์เมื่อ</span><span class="font-semibold">1 ธ.ค. 69</span></div>
+                </div>
+              </div>
+
+              <div class="w-[64%] p-4 flex flex-col justify-between relative bg-white">
+                <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+                  <div class="w-9 h-10 rounded bg-[#A73B24]/10 text-[#A73B24] flex items-center justify-center font-bold text-xs border border-[#A73B24]/30">KKU</div>
+                  <div>
+                    <div class="text-sm font-bold text-[#8E2B16] leading-none">มหาวิทยาลัยขอนแก่น</div>
+                    <div class="text-[10px] font-bold text-slate-600 tracking-tight mt-0.5">KHON KAEN UNIVERSITY</div>
+                  </div>
+                </div>
+
+                <div class="space-y-0.5 my-1">
+                  <div class="text-[10px] text-slate-500">รหัสประจำตัวนักศึกษา : <strong class="text-sm text-slate-900 ml-1">673380004-6</strong></div>
+                  <div class="text-sm font-bold text-slate-900">นายกฤษฏิพัชญ์ แก้วสง่า</div>
+                  <div class="text-[11px] font-semibold text-[#A73B24]">Mr. KITTIPHAT KAEWSANGA</div>
+                  <div class="text-xs font-bold text-slate-800 pt-0.5">วิทยาลัยการคอมพิวเตอร์</div>
+                  <div class="text-[11px] text-[#A73B24]">College of Computing</div>
+                  <div class="text-xs font-semibold text-slate-700">ปริญญาตรี ภาคปกติ</div>
+                  <div class="text-[10px] text-slate-500">Bachelor Degree</div>
+                </div>
+
+                <div class="absolute bottom-3 right-3 w-12 h-12 border border-slate-300 p-0.5 bg-white">
+                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=673380004-6" alt="QR" class="w-full h-full">
+                </div>
+              </div>
+            </div>
+
+            <!-- ด้านหลังบัตร (Barcode) -->
+            <div class="card-face card-back bg-slate-900 text-white p-6 flex flex-col justify-between">
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>KKU VIRTUAL STUDENT CARD</span>
+                <span>สถานะปกติ</span>
+              </div>
+              <div class="bg-white text-slate-900 p-4 rounded-xl text-center">
+                <div class="font-mono font-bold tracking-[0.25em] text-lg">||| || |||| | ||| || |||</div>
+                <div class="text-xs font-bold mt-1">673380004-6</div>
+              </div>
+              <div class="text-xs text-slate-400 text-center">kittiphat.k@kkumail.com • หลักสูตรความมั่นคงปลอดภัยไซเบอร์</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ปุ่มควบคุมใต้บัตร -->
+        <div class="flex flex-wrap justify-center gap-2">
+          <input type="file" id="avatar-upload" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+          <button onclick="document.getElementById('avatar-upload').click()" class="text-xs bg-[#A73B24] text-white font-semibold px-3.5 py-1.5 rounded-lg hover:bg-[#822B18] transition flex items-center">
+            <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            เปลี่ยนรูปบัตร
+          </button>
+          <button onclick="resetAvatar()" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-50">รีเซ็ตรูป</button>
+          <button onclick="document.getElementById('full-card-modal').classList.remove('hidden')" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 flex items-center">
+            <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+            ดูบัตรเต็มจอ
+          </button>
+        </div>
+      </div>
+
+      <!-- ข้อมูลประวัตินักศึกษา -->
+      <div class="lg:col-span-6 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <h2 class="font-bold text-lg">ข้อมูลประวัตินักศึกษา (Student Profile)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] text-slate-400">รหัสนักศึกษา</div>
+            <div class="font-bold mt-0.5">673380004-6</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] text-slate-400">ชื่อ - นามสกุล</div>
+            <div class="font-bold mt-0.5">นายกฤษฏิพัชญ์ แก้วสง่า</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] text-slate-400">หลักสูตร / สาขาวิชา</div>
+            <div class="font-bold text-[#A73B24] mt-0.5">ความมั่นคงปลอดภัยไซเบอร์</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] text-slate-400">คณะ / วิทยาลัย</div>
+            <div class="font-bold mt-0.5">วิทยาลัยการคอมพิวเตอร์</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] text-slate-400">ระดับการศึกษา</div>
+            <div class="font-bold mt-0.5">ปริญญาตรี ภาคปกติ</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] text-slate-400">สถานภาพนักศึกษา</div>
+            <div class="font-bold text-[#0F766E] mt-0.5">นักศึกษาปัจจุบัน สถานะปกติ</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 sm:col-span-2">
+            <div class="text-[11px] text-slate-400">อีเมลมหาวิทยาลัย</div>
+            <div class="font-bold mt-0.5">kittiphat.k@kkumail.com</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ระบบสำรองและกู้คืนข้อมูล (Export / Import JSON Backup) -->
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="font-bold text-base flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span>สำรองและกู้คืนข้อมูลระบบ (JSON Backup)</span>
+        </h2>
+        <p class="text-xs text-slate-500">ส่งออกข้อมูลงาน โควตาขาดเรียน คลังโน้ต และรูปบัตรนักศึกษาเก็บเป็นไฟล์สำรอง หรือนำเข้าเพื่อย้ายเครื่อง</p>
+        <p id="backup-status" class="text-xs font-semibold text-[#0F766E] hidden pt-1"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button onclick="exportBackupData()" class="px-4 py-2 bg-[#0F766E] text-white text-xs font-bold rounded-xl hover:opacity-90 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span>Export ไฟล์สำรอง (.json)</span>
+        </button>
+
+        <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" onchange="importBackupData(event)">
+        <button onclick="document.getElementById('import-backup-input').click()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <span>Import กู้คืนข้อมูล</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal แสดงบัตรเต็มจอ -->
+  <div id="full-card-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-[#8E2B16] text-white p-4 flex justify-between items-center">
+        <span class="font-bold text-sm">บัตรประจำตัวนักศึกษา มหาวิทยาลัยขอนแก่น</span>
+        <button onclick="document.getElementById('full-card-modal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="p-6 text-center space-y-3">
+        <div class="w-28 h-32 mx-auto bg-slate-800 rounded-lg overflow-hidden border-2 border-[#A73B24] shadow flex items-center justify-center">
+          <img id="modal-avatar-img" src="profile.jpg" onerror="this.style.display='none'; document.getElementById('modal-avatar-fallback').style.display='flex'" class="w-full h-full object-cover">
+          <div id="modal-avatar-fallback" class="hidden w-full h-full flex-col items-center justify-center text-slate-300">
+            <svg class="w-10 h-10 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+        <div>
+          <div class="text-lg font-bold text-slate-900">นายกฤษฏิพัชญ์ แก้วสง่า</div>
+          <div class="text-xs font-semibold text-[#A73B24]">Mr. KITTIPHAT KAEWSANGA</div>
+          <div class="text-sm font-bold text-slate-700 mt-1">673380004-6</div>
+          <div class="text-xs text-slate-500">วิทยาลัยการคอมพิวเตอร์ • สาขาความมั่นคงปลอดภัยไซเบอร์</div>
+        </div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=673380004-6" alt="QR" class="w-28 h-28 mx-auto border p-1 rounded-lg">
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderLayout('profile.html');
+
+    function applyAvatar(src) {
+      const cardImg = document.getElementById('card-avatar-img');
+      const cardFallback = document.getElementById('card-avatar-fallback');
+      const modalImg = document.getElementById('modal-avatar-img');
+      const modalFallback = document.getElementById('modal-avatar-fallback');
+
+      if (src) {
+        cardImg.src = src;
+        cardImg.style.display = 'block';
+        cardFallback.style.display = 'none';
+
+        modalImg.src = src;
+        modalImg.style.display = 'block';
+        modalFallback.style.display = 'none';
+      }
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 400;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          localStorage.setItem('kku_avatar_v2', compressedDataUrl);
+          applyAvatar(compressedDataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAvatar() {
+      localStorage.removeItem('kku_avatar_v2');
+      location.reload();
+    }
+
+    const savedAvatar = localStorage.getItem('kku_avatar_v2');
+    if (savedAvatar) {
+      applyAvatar(savedAvatar);
+    }
+
+    // ฟังก์ชัน Export / Import JSON Backup
+    function showBackupMessage(msg, isError = false) {
+      const el = document.getElementById('backup-status');
+      el.textContent = msg;
+      el.className = `text-xs font-semibold pt-1 ${isError ? 'text-red-500' : 'text-[#0F766E]'}`;
+      el.classList.remove('hidden');
+    }
+
+    function exportBackupData() {
+      const backupPayload = {
+        app: "KKU Study Command Center",
+        exportedAt: new Date().toISOString(),
+        data: {
+          kku_tasks_v2: JSON.parse(localStorage.getItem('kku_tasks_v2') || 'null'),
+          kku_courses_v2: JSON.parse(localStorage.getItem('kku_courses_v2') || 'null'),
+          kku_notes_v2: JSON.parse(localStorage.getItem('kku_notes_v2') || 'null'),
+          kku_avatar_v2: localStorage.getItem('kku_avatar_v2') || null,
+          kku_gas_url: localStorage.getItem('kku_gas_url') || null,
+          kku_theme: localStorage.getItem('kku_theme') || null
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `kku-study-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showBackupMessage("ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว");
+    }
+
+    function importBackupData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const data = parsed.data || parsed;
+
+          if (data.kku_tasks_v2 !== undefined && data.kku_tasks_v2 !== null) {
+            localStorage.setItem('kku_tasks_v2', JSON.stringify(data.kku_tasks_v2));
+          }
+          if (data.kku_courses_v2 !== undefined && data.kku_courses_v2 !== null) {
+            localStorage.setItem('kku_courses_v2', JSON.stringify(data.kku_courses_v2));
+          }
+          if (data.kku_notes_v2 !== undefined && data.kku_notes_v2 !== null) {
+            localStorage.setItem('kku_notes_v2', JSON.stringify(data.kku_notes_v2));
+          }
+          if (data.kku_avatar_v2) {
+            localStorage.setItem('kku_avatar_v2', data.kku_avatar_v2);
+          }
+          if (data.kku_gas_url) {
+            localStorage.setItem('kku_gas_url', data.kku_gas_url);
+          }
+          if (data.kku_theme) {
+            localStorage.setItem('kku_theme', data.kku_theme);
+          }
+
+          showBackupMessage("กู้คืนข้อมูลสำเร็จ! กำลังรีเฟรชหน้าเว็บ...");
+          setTimeout(() => location.reload(), 900);
+        } catch (err) {
+          showBackupMessage("ไฟล์สำรองไม่ถูกต้อง ไม่สามารถกู้คืนข้อมูลได้", true);
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
