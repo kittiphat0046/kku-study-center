@@ -22,7 +22,7 @@
     <div class="flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold">ข้อมูลนักศึกษา & บัตรเสมือน</h1>
-        <p class="text-sm text-slate-500">คลิกที่บัตรนักศึกษาเพื่อพลิกดูด้านหลัง หรือคลิกที่กรอบรูปเพื่อเปลี่ยนรูปถ่าย</p>
+        <p class="text-sm text-slate-500">แตะที่บัตรนักศึกษาเพื่อพลิกดูด้านหลัง และกดปุ่มเปลี่ยนรูปบัตรด้านล่างเพื่ออัปโหลดรูปถ่าย</p>
       </div>
       <button onclick="toggleDarkMode()" class="md:hidden px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">สลับธีม</button>
     </div>
@@ -37,14 +37,11 @@
             <!-- ด้านหน้าบัตร -->
             <div class="card-face bg-white text-slate-900 border border-slate-200 flex overflow-hidden">
               <div class="w-[36%] bg-gradient-to-b from-[#9E3520] to-[#742212] text-white p-3.5 flex flex-col justify-between items-center">
-                <div onclick="event.stopPropagation(); document.getElementById('avatar-upload').click();" title="คลิกเพื่อเปลี่ยนรูปถ่าย" class="relative group w-24 h-28 bg-slate-800 rounded-md border-2 border-white/90 overflow-hidden shadow mt-1 flex items-center justify-center cursor-pointer">
+                <div class="relative w-24 h-28 bg-slate-800 rounded-md border-2 border-white/90 overflow-hidden shadow mt-1 flex items-center justify-center">
                   <img id="card-avatar-img" src="profile.jpg" onerror="this.style.display='none'; document.getElementById('card-avatar-fallback').style.display='flex'" class="w-full h-full object-cover">
                   <div id="card-avatar-fallback" class="hidden w-full h-full flex-col items-center justify-center text-slate-300 text-xs bg-slate-800">
                     <svg class="w-8 h-8 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     <span class="text-[9px] mt-1.5 tracking-wider">673380004-6</span>
-                  </div>
-                  <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[10px] font-semibold text-white">
-                    เปลี่ยนรูป
                   </div>
                 </div>
                 <div class="w-full text-[10px] leading-tight space-y-0.5 bg-black/20 p-2 rounded">
@@ -95,15 +92,15 @@
           </div>
         </div>
 
-        <!-- ปุ่มควบคุมใต้บัตร -->
+        <!-- ปุ่มควบคุมใต้บัตร (รองรับหน้าจอสัมผัสและ PWA บนมือถือ 100%) -->
         <div class="flex flex-wrap justify-center gap-2">
-          <input type="file" id="avatar-upload" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
-          <button onclick="document.getElementById('avatar-upload').click()" class="text-xs bg-[#A73B24] text-white font-semibold px-3.5 py-1.5 rounded-lg hover:bg-[#822B18] transition flex items-center">
+          <input type="file" id="avatar-upload" accept="image/*" class="sr-only" onchange="handleAvatarUpload(event)">
+          <label for="avatar-upload" class="cursor-pointer text-xs bg-[#A73B24] text-white font-semibold px-3.5 py-2 rounded-lg hover:bg-[#822B18] active:scale-95 transition flex items-center select-none">
             <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             เปลี่ยนรูปบัตร
-          </button>
-          <button onclick="resetAvatar()" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-50">รีเซ็ตรูป</button>
-          <button onclick="document.getElementById('full-card-modal').classList.remove('hidden')" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 flex items-center">
+          </label>
+          <button onclick="resetAvatar()" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50">รีเซ็ตรูป</button>
+          <button onclick="document.getElementById('full-card-modal').classList.remove('hidden')" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 flex items-center">
             <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
             ดูบัตรเต็มจอ
           </button>
@@ -164,11 +161,11 @@
           <span>Export ไฟล์สำรอง (.json)</span>
         </button>
 
-        <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" onchange="importBackupData(event)">
-        <button onclick="document.getElementById('import-backup-input').click()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+        <input type="file" id="import-backup-input" accept=".json,application/json" class="sr-only" onchange="importBackupData(event)">
+        <label for="import-backup-input" class="cursor-pointer px-4 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5 select-none">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
           <span>Import กู้คืนข้อมูล</span>
-        </button>
+        </label>
       </div>
     </div>
   </main>
